@@ -1,1 +1,176 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#071326"/><title>PSG WORLD</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071326" />
+  <title>PSG WORLD | عالم باريس سان جيرمان</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="crest">PSG</div>
+        <div>
+          PSG <b>WORLD</b>
+          <small>مجتمع عشاق باريس سان جيرمان العربي والإنجليزي</small>
+        </div>
+      </div>
+      <div class="headActions">
+        <span class="who">أهلاً بك في المجتمع</span>
+        <button id="langBtn">EN / عربي</button>
+        <button class="primary" id="newPostBtn">+ منشور جديد</button>
+      </div>
+    </header>
+
+    <nav id="tabs">
+      <button class="selected" data-cat="all">الكل</button>
+      <button data-cat="news">الأخبار</button>
+      <button data-cat="transfers">الانتقالات</button>
+      <button data-cat="injuries">الإصابات</button>
+      <button data-cat="matches">المباريات</button>
+    </nav>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">PARIS SAINT-GERMAIN COMMUNITY</div>
+        <h1>عالم باريس سان جيرمان</h1>
+        <p>منصة ثنائية اللغة لمتابعة آخر الأخبار، الانتقالات، الإصابات، وتحليل المباريات ومناقشة كل ما يخص النادي الباريسي.</p>
+      </section>
+
+      <div class="notice" id="dbNotice">
+        وضع المعاينة التفاعلية مفعّل — يمكنك إضافة المنشورات والتعليقات مباشرة الآن.
+      </div>
+
+      <section class="panel" id="postFormPanel" style="display:none;">
+        <div class="titleRow">
+          <h3>إضافة منشور جديد</h3>
+          <button id="closeFormBtn">إغلاق</button>
+        </div>
+        <form id="createPostForm">
+          <label>عنوان المنشور</label>
+          <input type="text" id="postTitle" placeholder="مثال: تحديثات إصابة اللاعبين قبل القمة..." required />
+
+          <label>القسم</label>
+          <select id="postCategory">
+            <option value="news">الأخبار</option>
+            <option value="transfers">الانتقالات</option>
+            <option value="injuries">الإصابات</option>
+            <option value="matches">المباريات</option>
+          </select>
+
+          <label>المحتوى</label>
+          <textarea id="postBody" placeholder="اكتب تفاصيل الخبر أو النقاش هنا..." required></textarea>
+
+          <div class="buttons">
+            <button type="submit" class="primary">نشر الآن</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="feed"></section>
+    </main>
+
+    <footer>
+      PSG WORLD &copy; 2026 — مجتمع مشجعي باريس سان جيرمان
+    </footer>
+  </div>
+
+  <script>
+    const posts = [
+      {
+        id: 1,
+        cat: 'news',
+        catLabel: 'الأخبار',
+        title: 'مرحباً بكم في النسخة الرسمية من PSG WORLD',
+        body: 'تم إطلاق المجتمع بنجاح! شاركونا آراءكم حول أداء الفريق، الصفقات القادمة، وتشكيلة المباريات.',
+        author: 'khaledCD',
+        time: 'الآن',
+        comments: ['بالتوفيق للمجتمع الباريسي!']
+      },
+      {
+        id: 2,
+        cat: 'transfers',
+        catLabel: 'الانتقالات',
+        title: 'متابعة سوق الانتقالات الصيفية والشتوية للنادي',
+        body: 'ما هي المراكز التي يحتاج باريس سان جيرمان لتدعيمها بشكل عاجل برأيكم؟',
+        author: 'PSG Admin',
+        time: 'منذ ساعة',
+        comments: []
+      }
+    ];
+
+    let activeCat = 'all';
+    const feedEl = document.getElementById('feed');
+    const formPanel = document.getElementById('postFormPanel');
+
+    function renderPosts() {
+      const filtered = activeCat === 'all' ? posts : posts.filter(p => p.cat === activeCat);
+      feedEl.innerHTML = filtered.map(post => `
+        <article class="post">
+          <div class="meta">
+            <span>#${post.catLabel}</span>
+            <small>بواسطة ${post.author} • ${post.time}</small>
+          </div>
+          <h3>${post.title}</h3>
+          <p>${post.body}</p>
+          <div style="margin-top:12px;">
+            ${post.comments.map(c => `<div class="muted" style="font-size:13px;padding:6px 0;border-top:1px solid #1d3552;">💬 ${c}</div>`).join('')}
+          </div>
+          <form class="commentForm" onsubmit="addComment(event, ${post.id})">
+            <input type="text" placeholder="أضف تعليقاً..." required />
+            <button type="submit">تعليق</button>
+          </form>
+        </article>
+      `).join('');
+    }
+
+    function addComment(e, postId) {
+      e.preventDefault();
+      const input = e.target.querySelector('input');
+      const post = posts.find(p => p.id === postId);
+      if (post && input.value.trim()) {
+        post.comments.push(input.value.trim());
+        renderPosts();
+      }
+    }
+
+    document.getElementById('newPostBtn').onclick = () => {
+      formPanel.style.display = formPanel.style.display === 'none' ? 'block' : 'none';
+    };
+    document.getElementById('closeFormBtn').onclick = () => {
+      formPanel.style.display = 'none';
+    };
+
+    document.getElementById('createPostForm').onsubmit = (e) => {
+      e.preventDefault();
+      const catEl = document.getElementById('postCategory');
+      posts.unshift({
+        id: Date.now(),
+        cat: catEl.value,
+        catLabel: catEl.options[catEl.selectedIndex].text,
+        title: document.getElementById('postTitle').value,
+        body: document.getElementById('postBody').value,
+        author: 'خالد',
+        time: 'الآن',
+        comments: []
+      });
+      e.target.reset();
+      formPanel.style.display = 'none';
+      renderPosts();
+    };
+
+    document.querySelectorAll('#tabs button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        activeCat = btn.dataset.cat;
+        renderPosts();
+      };
+    });
+
+    renderPosts();
+  </script>
+</body>
+</html>
